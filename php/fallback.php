@@ -280,6 +280,14 @@ if ( 'fingerprint' === $job['mode'] ) {
 	exit( 0 );
 }
 
+/* ------------------------------------------------------------------ dbsize */
+// Size of the database in bytes: data plus indexes of every table. Shown on the Database tab of Local.
+if ( 'dbsize' === $job['mode'] ) {
+	$rows = sr_rows( $db, 'SELECT COALESCE(SUM(DATA_LENGTH + INDEX_LENGTH), 0) AS b FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()' );
+	sr_json( array( 'bytes' => $rows ? (float) $rows[0]['b'] : 0 ) );
+	exit( 0 );
+}
+
 /* ---------------------------------------------------------------- replace */
 if ( 'replace' !== $job['mode'] ) {
 	sr_fail( 'Unknown fallback mode.' );

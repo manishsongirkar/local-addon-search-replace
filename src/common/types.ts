@@ -256,6 +256,8 @@ export const CH = {
 	logFiles: 'sr:log-files',
 	readLog: 'sr:read-log',
 	openFolder: 'sr:open-folder',
+	/** Size of the site database in bytes, or `null` when it cannot be read (site stopped). */
+	dbSize: 'sr:db-size',
 } as const;
 
 /** What the renderer gets when it opens: the running or last job and its recent log. */

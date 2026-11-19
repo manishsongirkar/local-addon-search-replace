@@ -16,6 +16,7 @@ import {
 	type SiteJobView,
 } from './common/types';
 import { chooseDbConn, serviceConfDir } from './engine/dbconn';
+import { readDbSize } from './engine/dbsize';
 import { buildWpEnv, findWpCliPhar } from './engine/env';
 import {
 	type Change,
@@ -523,6 +524,15 @@ export default function main(): void {
 	);
 	addIpcAsyncListener(CH.logFiles, (siteId: string) => logFiles(siteId));
 	addIpcAsyncListener(CH.readLog, (siteId: string, name: string) => readLog(siteId, name));
+	// Never throws: the Database tab of Local must not show an error because of this extra row.
+	addIpcAsyncListener(CH.dbSize, async (siteId: string): Promise<number | null> => {
+		try {
+			const site = getSite(siteId);
+			return await readDbSize(buildRuntime(site, loadConfig(dataDir(site)).options.wpPath, true));
+		} catch {
+			return null;
+		}
+	});
 	addIpcAsyncListener(CH.openFolder, async (siteId: string) => {
 		const dir = dataDir(getSite(siteId), 'logs');
 		fs.mkdirSync(dir, { recursive: true });
